@@ -129,31 +129,6 @@ public class Main {
     static void compressMap(MapData mapInput) {
         // TODO: Thuật toán nén
 
-        // ## 1- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map,
-        // lấy length ngang dọc của hashMap để dựng lên
-        boolean[][] usedCells = new boolean[mapInput.mapHeight][mapInput.mapWidth];
-        // vì input được store trong mapData sẽ trông như này:
-        /*
-         * mapRows[0] = "BBAB"
-         * mapRows[1] = "AAAA"
-         * mapRows[2] = "BABB"
-         * mapRows[3] = "AAAB"
-         * 
-         */
-        // mảng hai chiều trên sẽ check từng vị trí một như này:
-        /*
-         * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó
-         * không = B
-         * usedCells[0][1]: hàng 0, cột 1. = B
-         * usedCells[2][3]: hàng 2, cột 3. = A
-         * 
-         * mặc định sẽ - false hết khi chưa scan qua lần nào
-         * nếu từng scan qua thì thằng usedCell tại index đó sẽ true, nhằm tránh overlap
-         * là sẽ gom đứa nào đang false
-         * 
-         * và tất nhiên và khi mảng này true hết, compressor sẽ dừng
-         */
-
         // ## 2 - duyệt từng parent theo chiều cao rồi chiều rộng của map
         /*
          * 2 for lồng nhau vì:
@@ -175,11 +150,12 @@ public class Main {
                 // Plan A - quét ngang trước
                 ArrayList<Rectangle> rectanglesHorizontal = compressRegionGreedy(mapInput, parentStartRow,
                         parentStartColumn, false);
+                // Plan B - quét dọc trước
+                ArrayList<Rectangle> rectanglesVertical = compressRegionGreedy(mapInput, parentStartRow,
+                        parentStartColumn,
+                        true);
 
             }
-            // Plan B - quét dọc trước
-            ArrayList<Rectangle> rectanglesVertical = compressRegionGreedy(mapInput, parentStartRow, parentStartColumn,
-                    true);
 
             // Mỗi khi có một rectangle hoàn chỉnh:
             // gọi writeRectangle(...)
@@ -261,9 +237,37 @@ public class Main {
         // ## 1 - tạo danh sách lưu các rectangle tìm được
         ArrayList<Rectangle> rectangles = new ArrayList<>();
 
-        // TODO: thuật toán Greedy
+        // ## 2 - xác định giới hạn của parent hiện tại
+        int parentEndRow = parentStartRow + mapInput.parentHeight;
+        int parentEndColumn = parentStartColumn + mapInput.parentWidth;
 
-        // ## 2 - trả kết quả cho compressMap() so sánh
+        // ## 3- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map,
+        // lấy length ngang dọc của hashMap để dựng lên
+        boolean[][] usedCells = new boolean[mapInput.parentHeight][mapInput.parentWidth];
+        // vì input được store trong mapData sẽ trông như này:
+        /*
+         * mapRows[0] = "BBAB"
+         * mapRows[1] = "AAAA"
+         * mapRows[2] = "BABB"
+         * mapRows[3] = "AAAB"
+         * 
+         */
+        // mảng hai chiều trên sẽ check từng vị trí một như này:
+        /*
+         * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó
+         * không = B
+         * usedCells[0][1]: hàng 0, cột 1. = B
+         * usedCells[2][3]: hàng 2, cột 3. = A
+         * 
+         * mặc định sẽ - false hết khi chưa scan qua lần nào
+         * nếu từng scan qua thì thằng usedCell tại index đó sẽ true, nhằm tránh overlap
+         * là sẽ gom đứa nào đang false
+         * 
+         * và tất nhiên và khi mảng này true hết, compressor sẽ dừng
+         */
+    
+
+        // ## 4 - trả kết quả cho compressMap() so sánh
         return rectangles;
     }
 
