@@ -1,3 +1,4 @@
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class Main {
@@ -25,14 +26,29 @@ public class Main {
         int mapHeight;
         int parentWidth;
         int parentHeight;
+        // constructor
 
         String[] mapRows;
+
+        public MapData(int mapWidth, int mapHeight, int parentWidth, int parentHeight) {
+            this.mapWidth = mapWidth;
+            this.mapHeight = mapHeight;
+            this.parentWidth = parentWidth;
+            this.parentHeight = parentHeight;
+        }
+
         // thêm labelNameByTag vô đây
+        // tạo 1 HashMap với Key là A, B, value là String
+        // để khi gặp input map toàn A với B thực tế là biết cái nào là sea, nào land để
+        // tra cứu
+        HashMap<Character, String> labelNameByTag = new HashMap<>();
     }
 
     // Step 1.2: tạo 1 cái hàm đọc input đế nhét nd input store vào mapData
     static MapData readMapInput() throws Exception {
         // TODO: Đọc input
+
+        // ## 1 - đọc các thông số của map trước, và parent
         String firstLine = sc.nextLine();
         // lấy số dấu phẩy là số phần tử (length) của mảng chứa thông tin về map
         String[] mapDimensions = firstLine.split(",");
@@ -43,10 +59,41 @@ public class Main {
         int parentWidth = Integer.parseInt(mapDimensions[3]);
         int parentHeight = Integer.parseInt(mapDimensions[4]);
 
-        // nhét cái thông số vừa rút được từ mảng store vào mapData
+        // tạo object để chứa data, quẳng 4 cái vừa đọc vô
         MapData mapInput = new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
 
-        return mapInput; // Tạm thời, chưa triển khai
+        // ## 2 - đọc đến labelNameByTag
+        // while check coi còn dòng để đọc không
+        while (sc.hasNextLine()) {
+            String currentLine = sc.nextLine(); // lấy dòng hiện tại
+
+            if (currentLine.trim().isEmpty()) { // bỏ khoảng trắng ở hai đầu
+                // bỏ xong trống không thì chuỗi rỗng, out
+                break;
+            }
+
+            String[] labelParts = currentLine.split(",", 2); // tách dấu phẩy ra
+            // là từ "A,sea" thành A sea, A là index 0, sea là index 1 trong labelParts
+            // labelParts có role như là 1 mảng store tạm, nơi chứa thật là thằng
+            // HashMap labelNameByTag
+
+            char currentTag = labelParts[0].charAt(0);
+            // cần thêm charAt vì vậy mới chuyển nó thành Character quẳng vô hashMap được
+            String labelName = labelParts[1];
+
+            mapInput.labelNameByTag.put(currentTag, labelName); // rồi quẳng tụi nó vô Hash
+        } // HẾT WHILE ĐỌC LABEL
+
+        // ## 3 - Đọc đúng mapHeight hàng bản đồ
+        mapInput.mapRows = new String[mapInput.mapHeight];
+
+        for (int currentRow = 0; currentRow < mapInput.mapHeight; currentRow++) {
+
+            mapInput.mapRows[currentRow] = sc.nextLine();
+        }
+
+        // ## 4 - Trả dữ liệu đã đọc về main
+        return mapInput;
     }
 
     // Step 2: tạo 1 cái function, nhận MapData truyền vào và thực hiện thuật toán
