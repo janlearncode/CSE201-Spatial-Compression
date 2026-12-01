@@ -1,0 +1,19 @@
+Error test cases for Validator.java
+
+Run:  java Validator <input> <output>
+Use tests/0.in for every file, EXCEPT crosses_parent.out which uses tests/2.in
+(0.in has one parent = the whole map, so it cannot cross a parent boundary).
+
+File                    Expected message
+missing_cells.out       FAIL some cells are not covered by any rectangle
+wrong_label.out         FAIL some rectangle covers cells with a different label
+overlap.out             FAIL some cells are covered more than once
+bad_field_count.out     FAIL line 1: expected 5 fields but found 4
+not_integer.out         FAIL line 1: x, y, width and height must be integers
+unknown_label.out       FAIL line 1: unknown label 'lava'
+zero_width.out          FAIL line 1: rectangle is outside the map or has non-positive size
+outside_map.out         FAIL line 1: rectangle is outside the map or has non-positive size
+negative_x.out          FAIL line 1: rectangle is outside the map or has non-positive size
+empty_output.out        FAIL some cells are not covered by any rectangle
+area_too_large.out      FAIL line 5: total rectangle area is larger than the number of map cells
+crosses_parent.out      FAIL line 1: rectangle crosses a parent region boundary
