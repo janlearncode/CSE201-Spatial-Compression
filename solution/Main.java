@@ -4,11 +4,8 @@ import java.util.Scanner;
 public class Main {
     static Scanner sc = new Scanner(System.in);
     static StringBuilder sb = new StringBuilder();
-
-    public static void main(String[] args) {
-
-    }
-    /*
+    // input trông như này:
+     /*
      * 4,4,1,4,4,1
      * A,sea
      * B,land
@@ -19,6 +16,16 @@ public class Main {
      * AAAB
      * 
      */
+
+    public static void main(String[] args) {
+
+        // Step 1.3 - nhảy về main, gọi hồn readMapInput() - check nó
+
+
+        // Step 1.3.2 - đi tới compressMap và writeRectangle afterwards
+
+    }
+   
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
     static class MapData {
