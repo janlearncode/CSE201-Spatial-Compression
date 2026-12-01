@@ -21,20 +21,19 @@ public class Main {
 
         // Step 1.3 - nhảy về main, gọi hồn readMapInput() - check nó
         // ## 1 - gọi hàm đọc input, lấy object MapData trả về
-       //MapData mapInput = readMapInput(); // ở readMapInput cần có throwsException nên
-        // main cũng tương tự
+        MapData mapInput = readMapInput(); // ở readMapInput cần có throwsException
+        // nên main cũng tương tự
 
         // // ## 1.1 - test thử coi dữ liệu có store đúng không
         // System.err.println(mapInput.mapWidth);
         // System.err.println(mapInput.labelNameByTag);
         // System.err.println(mapInput.mapRows[0]);
 
-        // ## 1 - test writeRectangle bằng 2 rectangle giả lập
-        writeRectangle(0, 0, 4, 2, "sea");
-        writeRectangle(0, 2, 2, 2, "land");
+        // ## 2 - đưa mapInput vào comPress để xử lý
+        compressMap(mapInput);
 
-        // ## 2 - in toàn bộ rectangle đã store trong sb ra output
-        System.out.print(sb);
+        // ## 3 - in result
+        System.out.println(sb);
 
     }
 
@@ -128,6 +127,30 @@ public class Main {
      */
     static void compressMap(MapData mapInput) {
         // TODO: Thuật toán nén
+
+        // ## 1- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map, 
+        // lấy length ngang dọc của hashMap để dựng lên
+        boolean[][] usedCells = new boolean[mapInput.mapHeight][mapInput.mapWidth];
+        // vì input được store trong mapData sẽ trông như này:
+        /*
+         * mapRows[0] = "BBAB"
+         * mapRows[1] = "AAAA"
+         * mapRows[2] = "BABB"
+         * mapRows[3] = "AAAB"
+         * 
+         */
+        // mảng hai chiều trên sẽ check từng vị trí một như này:
+        /*
+         * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó không = B
+         * usedCells[0][1]: hàng 0, cột 1. = B
+         * usedCells[2][3]: hàng 2, cột 3. = A
+         * 
+         * mặc định sẽ - false hết khi chưa scan qua lần nào
+         * nếu từng scan qua thì thằng usedCell tại index đó sẽ true, nhằm tránh overlap
+         * là sẽ gom đứa nào đang false
+         * 
+         * và tất nhiên và khi mảng này true hết, compressor sẽ dừng
+         */
         // Mỗi khi có một rectangle hoàn chỉnh:
         // gọi writeRectangle(...)
     }
