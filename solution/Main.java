@@ -1,7 +1,23 @@
+import java.util.Scanner;
+
 public class Main {
+    static Scanner sc = new Scanner(System.in);
+    static StringBuilder sb = new StringBuilder();
+
     public static void main(String[] args) {
 
     }
+    /*
+     * 4,4,1,4,4,1
+     * A,sea
+     * B,land
+     * 
+     * BBAB
+     * AAAA
+     * BABB
+     * AAAB
+     * 
+     */
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
     static class MapData {
@@ -17,7 +33,20 @@ public class Main {
     // Step 1.2: tạo 1 cái hàm đọc input đế nhét nd input store vào mapData
     static MapData readMapInput() throws Exception {
         // TODO: Đọc input
-        return null; // Tạm thời, chưa triển khai
+        String firstLine = sc.nextLine();
+        // lấy số dấu phẩy là số phần tử (length) của mảng chứa thông tin về map
+        String[] mapDimensions = firstLine.split(",");
+        // store từng giá trị khi nhập
+        int mapWidth = Integer.parseInt(mapDimensions[0]);
+        int mapHeight = Integer.parseInt(mapDimensions[1]);
+
+        int parentWidth = Integer.parseInt(mapDimensions[3]);
+        int parentHeight = Integer.parseInt(mapDimensions[4]);
+
+        // nhét cái thông số vừa rút được từ mảng store vào mapData
+        MapData mapInput = new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
+
+        return mapInput; // Tạm thời, chưa triển khai
     }
 
     // Step 2: tạo 1 cái function, nhận MapData truyền vào và thực hiện thuật toán
