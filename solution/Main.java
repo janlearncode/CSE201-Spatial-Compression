@@ -5,7 +5,7 @@ public class Main {
     static Scanner sc = new Scanner(System.in);
     static StringBuilder sb = new StringBuilder();
     // input trông như này:
-     /*
+    /*
      * 4,4,1,4,4,1
      * A,sea
      * B,land
@@ -17,15 +17,20 @@ public class Main {
      * 
      */
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
         // Step 1.3 - nhảy về main, gọi hồn readMapInput() - check nó
+        // ## 1 - gọi hàm đọc input, lấy object MapData trả về
+        MapData mapInput = readMapInput(); // ở readMapInput cần có throwsException nên
+        // main cũng tương tự
 
-
-        // Step 1.3.2 - đi tới compressMap và writeRectangle afterwards
-
+        // ## 2 - test thử coi dữ liệu có store đúng không
+        System.err.println(mapInput.mapWidth);
+        System.err.println(mapInput.labelNameByTag);
+        System.err.println(mapInput.mapRows[0]);
     }
-   
+
+    // Step 1.3.2 - đi tới compressMap và writeRectangle afterwards
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
     static class MapData {
@@ -113,7 +118,7 @@ public class Main {
      * }
      * 
      */
-    static void compressMap(MapData originalMap) {
+    static void compressMap(MapData mapInput) {
         // TODO: Thuật toán nén
         // Mỗi khi có một rectangle hoàn chỉnh:
         // gọi writeRectangle(...)
