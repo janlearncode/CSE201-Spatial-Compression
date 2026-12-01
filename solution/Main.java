@@ -157,7 +157,8 @@ public class Main {
         // ## 2 - duyệt từng parent theo chiều cao rồi chiều rộng của map
         /*
          * 2 for lồng nhau vì:
-         * Vòng ngoài giữ một hàng parent. Vòng trong đi hết các parent nằm ngang trên cùng
+         * Vòng ngoài giữ một hàng parent. Vòng trong đi hết các parent nằm ngang trên
+         * cùng
          * hàng ấy. Sau đó vòng ngoài chuyển sang hàng parent tiếp theo.
          */
         for (int parentStartRow = 0; parentStartRow < mapInput.mapHeight; parentStartRow += mapInput.parentHeight) {
@@ -171,7 +172,14 @@ public class Main {
                         + parentStartColumn + "," + parentStartRow);
 
                 // ## 2.2 - thử nén parent hiện tại theo hai hướng
+                // Plan A - quét ngang trước
+                ArrayList<Rectangle> rectanglesHorizontal = compressRegionGreedy(mapInput, parentStartRow,
+                        parentStartColumn, false);
+
             }
+            // Plan B - quét dọc trước
+            ArrayList<Rectangle> rectanglesVertical = compressRegionGreedy(mapInput, parentStartRow, parentStartColumn,
+                    true);
 
             // Mỗi khi có một rectangle hoàn chỉnh:
             // gọi writeRectangle(...)
