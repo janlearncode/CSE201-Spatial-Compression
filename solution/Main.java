@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -152,25 +153,47 @@ public class Main {
          * 
          * và tất nhiên và khi mảng này true hết, compressor sẽ dừng
          */
-        // Mỗi khi có một rectangle hoàn chỉnh:
-        // gọi writeRectangle(...)
+
+        // ## 2 - duyệt từng parent theo chiều cao rồi chiều rộng của map
+        /*
+         * 2 for lồng nhau vì:
+         * Vòng ngoài giữ một hàng parent. Vòng trong đi hết các parent nằm ngang trên cùng
+         * hàng ấy. Sau đó vòng ngoài chuyển sang hàng parent tiếp theo.
+         */
+        for (int parentStartRow = 0; parentStartRow < mapInput.mapHeight; parentStartRow += mapInput.parentHeight) {
+            // parentStartRow = parentStartRow + mapInput.parentHeight;
+            // Tức nhảy xuống parent kế tiếp, không phải hàng kế tiếp.
+
+            for (int parentStartColumn = 0; parentStartColumn < mapInput.mapWidth; parentStartColumn += mapInput.parentWidth) {
+
+                // ## 2.1 - test xem đang đứng ở parent nào
+                System.err.println("Parent: "
+                        + parentStartColumn + "," + parentStartRow);
+
+                // ## 2.2 - thử nén parent hiện tại theo hai hướng
+            }
+
+            // Mỗi khi có một rectangle hoàn chỉnh:
+            // gọi writeRectangle(...)
+        }
     }
 
     // Step 2.1 - tạo object lưu thông tin một rectangle để so sánh các phương án
     // như mapData lưu cả map, rectangle lưu 1 rec scan ra được
     // vì có phát sinh trong quá trình brainstorm:
     /*
-    hướng 1: scan ngang trước, dọc sau, với dọc gióng xuống = length của ngang
-    hướng 2: dọc trước, ngang sau tương tự
-
-    => trong 1 số trường hợp, hướng 1 hoặc 2 sẽ cho scan ra được số rec ít hơn nhưng gom nhiều
-    area hơn
-    do đó, sẽ cho function nén chạy 2 lần theo 2 hướng đấy để so sánh result
-
-    mà vì chưa chốt result nào ngon hơn để store vô sb mà in, nên cần 1 object store
-    data của phần rec mới scan ra được từ 2 hướng để so sánh trước khi chốt => Step 2.1
-    
-    */
+     * hướng 1: scan ngang trước, dọc sau, với dọc gióng xuống = length của ngang
+     * hướng 2: dọc trước, ngang sau tương tự
+     * 
+     * => trong 1 số trường hợp, hướng 1 hoặc 2 sẽ cho scan ra được số rec ít hơn
+     * do đó, sẽ cho function nén chạy 2 lần theo 2 hướng đấy để so sánh result
+     * 
+     * mà vì chưa chốt result nào ngon hơn để store vô sb mà in, nên cần 1 object
+     * store
+     * data của phần rec mới scan ra được từ 2 hướng để so sánh trước khi chốt =>
+     * Step 2.1
+     * 
+     */
 
     static class Rectangle {
         int rectangleStartColumn;
@@ -218,6 +241,22 @@ public class Main {
                 .append(rectangleWidth).append(",")
                 .append(rectangleHeight).append(",")
                 .append(rectangleLabelName).append("\n");
+    }
+
+    // Step 2.3 - nén một vùng map bằng Greedy theo hướng được truyền vào
+    static ArrayList<Rectangle> compressRegionGreedy(
+            MapData mapInput,
+            int parentStartRow,
+            int parentStartColumn,
+            boolean verticalFirst) {
+
+        // ## 1 - tạo danh sách lưu các rectangle tìm được
+        ArrayList<Rectangle> rectangles = new ArrayList<>();
+
+        // TODO: thuật toán Greedy
+
+        // ## 2 - trả kết quả cho compressMap() so sánh
+        return rectangles;
     }
 
 }
