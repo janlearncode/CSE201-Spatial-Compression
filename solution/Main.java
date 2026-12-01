@@ -128,7 +128,7 @@ public class Main {
     static void compressMap(MapData mapInput) {
         // TODO: Thuật toán nén
 
-        // ## 1- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map, 
+        // ## 1- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map,
         // lấy length ngang dọc của hashMap để dựng lên
         boolean[][] usedCells = new boolean[mapInput.mapHeight][mapInput.mapWidth];
         // vì input được store trong mapData sẽ trông như này:
@@ -141,7 +141,8 @@ public class Main {
          */
         // mảng hai chiều trên sẽ check từng vị trí một như này:
         /*
-         * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó không = B
+         * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó
+         * không = B
          * usedCells[0][1]: hàng 0, cột 1. = B
          * usedCells[2][3]: hàng 2, cột 3. = A
          * 
@@ -153,6 +154,41 @@ public class Main {
          */
         // Mỗi khi có một rectangle hoàn chỉnh:
         // gọi writeRectangle(...)
+    }
+
+    // Step 2.1 - tạo object lưu thông tin một rectangle để so sánh các phương án
+    // như mapData lưu cả map, rectangle lưu 1 rec scan ra được
+    // vì có phát sinh trong quá trình brainstorm:
+    /*
+    hướng 1: scan ngang trước, dọc sau, với dọc gióng xuống = length của ngang
+    hướng 2: dọc trước, ngang sau tương tự
+
+    => trong 1 số trường hợp, hướng 1 hoặc 2 sẽ cho scan ra được số rec ít hơn nhưng gom nhiều
+    area hơn
+    do đó, sẽ cho function nén chạy 2 lần theo 2 hướng đấy để so sánh result
+
+    mà vì chưa chốt result nào ngon hơn để store vô sb mà in, nên cần 1 object store
+    data của phần rec mới scan ra được từ 2 hướng để so sánh trước khi chốt => Step 2.1
+    
+    */
+
+    static class Rectangle {
+        int rectangleStartColumn;
+        int rectangleStartRow;
+        int rectangleWidth;
+        int rectangleHeight;
+        String rectangleLabelName;
+
+        Rectangle(int rectangleStartColumn, int rectangleStartRow,
+                int rectangleWidth, int rectangleHeight,
+                String rectangleLabelName) {
+
+            this.rectangleStartColumn = rectangleStartColumn;
+            this.rectangleStartRow = rectangleStartRow;
+            this.rectangleWidth = rectangleWidth;
+            this.rectangleHeight = rectangleHeight;
+            this.rectangleLabelName = rectangleLabelName;
+        }
     }
 
     // Step 2.2: trong function nén, sẽ nhét thêm 1 cái function lưu rectangle vừa
