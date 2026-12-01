@@ -4,10 +4,7 @@ import java.util.Scanner;
 public class Main {
     static Scanner sc = new Scanner(System.in);
     static StringBuilder sb = new StringBuilder();
-
-    public static void main(String[] args) {
-
-    }
+    // input trông như này:
     /*
      * 4,4,1,4,4,1
      * A,sea
@@ -19,6 +16,29 @@ public class Main {
      * AAAB
      * 
      */
+
+    public static void main(String[] args) throws Exception {
+
+        // Step 1.3 - nhảy về main, gọi hồn readMapInput() - check nó
+        // ## 1 - gọi hàm đọc input, lấy object MapData trả về
+       //MapData mapInput = readMapInput(); // ở readMapInput cần có throwsException nên
+        // main cũng tương tự
+
+        // // ## 1.1 - test thử coi dữ liệu có store đúng không
+        // System.err.println(mapInput.mapWidth);
+        // System.err.println(mapInput.labelNameByTag);
+        // System.err.println(mapInput.mapRows[0]);
+
+        // ## 1 - test writeRectangle bằng 2 rectangle giả lập
+        writeRectangle(0, 0, 4, 2, "sea");
+        writeRectangle(0, 2, 2, 2, "land");
+
+        // ## 2 - in toàn bộ rectangle đã store trong sb ra output
+        System.out.print(sb);
+
+    }
+
+    // Step 1.3.2 - đi tới compressMap và writeRectangle afterwards
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
     static class MapData {
@@ -106,7 +126,7 @@ public class Main {
      * }
      * 
      */
-    static void compressMap(MapData originalMap) {
+    static void compressMap(MapData mapInput) {
         // TODO: Thuật toán nén
         // Mỗi khi có một rectangle hoàn chỉnh:
         // gọi writeRectangle(...)
@@ -123,7 +143,22 @@ public class Main {
             int rectangleHeight,
             String rectangleLabelName) {
 
+        /*
+         * role:
+         * Nó không tính toán hình chữ nhật, không tìm ô A/B, cũng không đọc input.
+         * Nó chỉ nhận một hình chữ nhật đã được tính xong và ghi lại thành:
+         * x,y,width,height,label
+         * 
+         */
+
         // TODO: In đúng định dạng đề yêu cầu
+
+        // ## 1 - lấy 5 thông số của rectangle, append vào sb theo format đề
+        sb.append(rectangleStartColumn).append(",")
+                .append(rectangleStartRow).append(",")
+                .append(rectangleWidth).append(",")
+                .append(rectangleHeight).append(",")
+                .append(rectangleLabelName).append("\n");
     }
 
 }
