@@ -273,9 +273,9 @@ public class CompressorV1 {
         // ## 1 - tạo danh sách lưu các rectangle tìm được
         ArrayList<Rectangle> rectangles = new ArrayList<>();
 
-        // ## 2 - xác định giới hạn của parent hiện tại
-        int parentEndRow = parentStartRow + mapInput.parentHeight;
-        int parentEndColumn = parentStartColumn + mapInput.parentWidth;
+        // // ## 2 - xác định giới hạn của parent hiện tại
+        // int parentEndRow = parentStartRow + mapInput.parentHeight;
+        // int parentEndColumn = parentStartColumn + mapInput.parentWidth;
 
         // ## 3- tạo bảng đánh dấu, mỗi vị trí ứng với một ô của map,
         // lấy length ngang dọc của hashMap để dựng lên
