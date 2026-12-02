@@ -30,6 +30,23 @@ public class CompressorV2 {
         System.err.println("Labels: " + Arrays.toString(mapInput.labelNamesById));
         System.err.println("Number of labels: " + mapInput.numberOfLabels);
         System.err.println("Cell IDs: " + Arrays.toString(mapInput.mapCellLabelbyIDs));
+
+        // Step 2.3 - test thử RecStoreByInt và writeRectangles
+        // ## 1 - tạo object lưu rectangle, ban đầu chứa tối đa 5 số int
+        RecStoreByInt testRectangles = new RecStoreByInt(5);
+
+        // ## 2 - tự đưa 2 rectangle vào để test output
+        // mỗi rectangle gồm x, y, width, height, labelId
+        // với input mẫu: ID 0 = sea, ID 1 = land
+        testRectangles.addRect(0, 0, 2, 1, 1);
+        testRectangles.addRect(2, 0, 1, 1, 0);
+
+        // ## 3 - check số int đã store, 2 rectangle phải có 10 số
+        System.err.println("Stored int values: " + testRectangles.size);
+
+        // ## 4 - gọi hàm xuất các rectangle ra đúng format
+        writeRectangles(mapInput, testRectangles);
+
     }
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
@@ -478,6 +495,67 @@ public class CompressorV2 {
         // ## 4 - ghi nốt phần dữ liệu còn lại trong buffer
         System.out.write(outputBuffer, 0, outputPosition);
         System.out.flush();
+    }
+
+    // Step 3 - thuật toán nén chính của V2
+    static RecStoreByInt compressProVjp(MapData mapInput) {
+
+        // ## 1 - lấy thông số từ MapData để xử lý
+        int mapWidth = mapInput.mapWidth;
+        int mapHeight = mapInput.mapHeight;
+        int parentWidth = mapInput.parentWidth;
+        int parentHeight = mapInput.parentHeight;
+
+        byte[] cellIDs = mapInput.mapCellLabelbyIDs;
+
+        // số điểm lưới trên một hàng = số ô ngang + 1
+        int pointsPerRow = mapWidth + 1;
+
+        // ## 2 - tạo mảng đánh dấu các cạnh nằm ngang
+        // cạnh ngang nằm giữa ô ở hàng trên và ô ở hàng dưới
+        boolean[] hOpen = new boolean[(mapHeight + 1) * mapWidth];
+
+        for (int y = 1; y < mapHeight; y++) {
+
+            // gặp ranh giới giữa 2 parent thì không mở cạnh
+            if (y % parentHeight == 0) {
+                continue;
+            }
+
+            int upperRowStart = (y - 1) * mapWidth;
+            int lowerRowStart = y * mapWidth;
+
+            for (int x = 0; x < mapWidth; x++) {
+
+                // nếu hai ô trên dưới cùng ID thì cạnh giữa chúng mở
+                hOpen[y * mapWidth + x] = cellIDs[upperRowStart + x] == cellIDs[lowerRowStart + x];
+            }
+        }
+
+        // ## 3 - tạo mảng đánh dấu các cạnh nằm dọc
+        // cạnh dọc nằm giữa ô bên trái và ô bên phải
+        boolean[] vOpen = new boolean[mapHeight * pointsPerRow];
+
+        for (int y = 0; y < mapHeight; y++) {
+
+            int rowStart = y * mapWidth;
+
+            for (int x = 1; x < mapWidth; x++) {
+
+                // gặp ranh giới giữa 2 parent thì không mở cạnh
+                if (x % parentWidth == 0) {
+                    continue;
+                }
+
+                // nếu hai ô trái phải cùng ID thì cạnh giữa chúng mở
+                vOpen[y * pointsPerRow + x] = cellIDs[rowStart + x - 1] == cellIDs[rowStart + x];
+            }
+        }
+
+        // TODO: các bước tiếp theo của compressProVjp()
+        // tạm return null để file vẫn biên dịch được
+        // chưa được gọi hàm này trong main()
+        return null;
     }
 
 }
