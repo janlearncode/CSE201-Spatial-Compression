@@ -34,6 +34,9 @@ public class Validator {
     }
 
     public static void main(String[] args) throws IOException {
+        if (args.length < 2) {
+            fail("usage: java Validator <input-file> <output-file>");
+        }
         String inputPath = args[0];
         String outputPath = args[1];
         readInputFile(inputPath);
