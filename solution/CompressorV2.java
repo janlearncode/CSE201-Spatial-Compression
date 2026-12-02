@@ -319,6 +319,57 @@ public class CompressorV2 {
 
         return result;
     }
-    // convert
+
+    // Step 2: tạo class lưu các rectangle bằng int[] thay vì từng object Rectangle
+    static class RecStoreByInt {
+        /*
+         * Trong V1, mỗi rectangle là một object có năm field.
+         * Ở V2, các rectangle được lưu liên tiếp trong một mảng int[], 
+         * cứ năm số là một rectangle:
+         * 
+         */
+
+        int[] data;
+        int size; // số phần tử int đã store, không phải số rectangle
+
+        // constructor: tạo mảng với sức chứa ban đầu
+        RecStoreByInt(int capacity) {
+            data = new int[Math.max(5, capacity)];
+        }
+
+        // ## 1 - mở rộng mảng khi không đủ chỗ chứa dữ liệu mới
+        void grow() {
+            int[] biggerData = new int[data.length * 2];
+            System.arraycopy(data, 0, biggerData, 0, size);
+            data = biggerData;
+        }
+
+        // ## 2 - thêm một số nguyên, dùng cho các cấu trúc trung gian của thuật toán
+        void add(int value) {
+            if (size == data.length) {
+                grow();
+            }
+
+            data[size] = value;
+            size++;
+        }
+
+        // ## 3 - lưu một rectangle bằng 5 giá trị int liên tiếp
+        void addRect(int x, int y, int width, int height, int labelId) {
+
+            // nếu thiếu chỗ chứa 5 giá trị thì mở rộng mảng
+            while (size + 5 > data.length) {
+                grow();
+            }
+
+            data[size] = x;
+            data[size + 1] = y;
+            data[size + 2] = width;
+            data[size + 3] = height;
+            data[size + 4] = labelId;
+
+            size += 5;
+        }
+    }
 
 }
