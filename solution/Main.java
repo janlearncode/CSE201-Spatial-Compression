@@ -417,37 +417,38 @@ public class Main {
 
                         // hợp lệ thì tăng chiều cao thêm 1
                         rectangleHeight++;
-                        // ## 7B- sau khi kéo dọc, thử kéo rectangle sang phải
-                        while (localColumn + rectangleWidth < mapInput.parentWidth) {
 
-                            int nextLocalColumn = localColumn + rectangleWidth;
-                            int nextMapColumn = parentStartColumn + nextLocalColumn;
+                    }
+                    // ## 7B- sau khi kéo dọc, thử kéo rectangle sang phải
+                    while (localColumn + rectangleWidth < mapInput.parentWidth) {
 
-                            // mặc định cho rằng cả cột bên phải đều hợp lệ
-                            boolean canExtend = true;
+                        int nextLocalColumn = localColumn + rectangleWidth;
+                        int nextMapColumn = parentStartColumn + nextLocalColumn;
 
-                            // ## 7.1B - kiểm tra TẤT CẢ ô nằm ngay bên phải rectangle
-                            for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
+                        // mặc định cho rằng cả cột bên phải đều hợp lệ
+                        boolean canExtend = true;
 
-                                int checkLocalRow = localRow + rowOffset;
-                                int checkMapRow = parentStartRow + checkLocalRow;
+                        // ## 7.1B - kiểm tra TẤT CẢ ô nằm ngay bên phải rectangle
+                        for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
 
-                                if (usedCells[checkLocalRow][nextLocalColumn] == true
-                                        || mapInput.mapRows[checkMapRow].charAt(nextMapColumn) != currentTag) {
+                            int checkLocalRow = localRow + rowOffset;
+                            int checkMapRow = parentStartRow + checkLocalRow;
 
-                                    canExtend = false;
-                                    break;
-                                }
-                            }
+                            if (usedCells[checkLocalRow][nextLocalColumn] == true
+                                    || mapInput.mapRows[checkMapRow].charAt(nextMapColumn) != currentTag) {
 
-                            // chỉ cần 1 ô không hợp lệ là không thể kéo cả cột
-                            if (canExtend == false) {
+                                canExtend = false;
                                 break;
                             }
-
-                            // hợp lệ thì tăng chiều rộng thêm 1
-                            rectangleWidth++;
                         }
+
+                        // chỉ cần 1 ô không hợp lệ là không thể kéo cả cột
+                        if (canExtend == false) {
+                            break;
+                        }
+
+                        // hợp lệ thì tăng chiều rộng thêm 1
+                        rectangleWidth++;
                     }
                 }
 
