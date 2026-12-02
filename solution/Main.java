@@ -336,7 +336,43 @@ public class Main {
                         rectangleWidth++;
                     }
 
-                } else {
+                }
+
+                // ## 7A - - sau khi kéo ngang, thử kéo rectangle xuống dưới
+                if (verticalFirst == false) {
+
+                    while (localRow + rectangleHeight < mapInput.parentHeight) {
+
+                        int nextLocalRow = localRow + rectangleHeight;
+                        int nextMapRow = parentStartRow + nextLocalRow;
+
+                        // mặc định cho rằng cả hàng bên dưới đều hợp lệ
+                        boolean canExtend = true;
+
+                        // ## 7.1 - kiểm tra TẤT CẢ ô nằm ngay bên dưới rectangle
+                        for (int columnOffset = 0; columnOffset < rectangleWidth; columnOffset++) {
+
+                            int checkLocalColumn = localColumn + columnOffset;
+                            int checkMapColumn = parentStartColumn + checkLocalColumn;
+
+                            if (usedCells[nextLocalRow][checkLocalColumn] == true
+                                    || mapInput.mapRows[nextMapRow].charAt(checkMapColumn) != currentTag) {
+
+                                canExtend = false;
+                                break;
+                            }
+                        }
+
+                        // chỉ cần 1 ô không hợp lệ là không thể kéo cả hàng
+                        if (canExtend == false) {
+                            break;
+                        }
+
+                        rectangleHeight++;
+                    }
+                }
+
+                else {
                     // ## 6.2 - nếu plabB scan dọc, thử kéo rectangle xuống dưới
 
                     while (localRow + rectangleHeight < mapInput.parentHeight) {
@@ -358,7 +394,7 @@ public class Main {
             }
         }
 
-        // ## 6 - trả kết quả cho compressMap() so sánh
+        // ## 9 - trả kết quả cho compressMap() so sánh
         return rectangles;
     }
 
