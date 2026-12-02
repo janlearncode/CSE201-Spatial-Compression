@@ -70,6 +70,10 @@ public class Main {
 
         // ## 1 - đọc các thông số của map trước, và parent
         String firstLine = sc.nextLine();
+
+        // DEBUG - xem Scanner thực sự đọc được dòng nào
+        //System.err.println("firstLine = [" + firstLine + "]");
+
         // lấy số dấu phẩy là số phần tử (length) của mảng chứa thông tin về map
         String[] mapDimensions = firstLine.split(",");
         // store từng giá trị khi nhập
@@ -80,7 +84,7 @@ public class Main {
         int parentHeight = Integer.parseInt(mapDimensions[4]);
 
         // tạo object để chứa data, quẳng 4 cái vừa đọc vô
-        MapData mapInput = new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
+        MapData mapInput =new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
 
         // ## 2 - đọc đến labelNameByTag
         // while check coi còn dòng để đọc không
