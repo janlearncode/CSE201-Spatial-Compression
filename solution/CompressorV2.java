@@ -63,13 +63,6 @@ public class CompressorV2 {
 
         // ## 2 - tìm vị trí kết thúc dòng đầu tiên (header)
         int lineEnd = position;
-
-         // FLOW 2: XONG "4,4,1,4,4,1" ĐỌC DÒNG KẾ TIẾP:
-        /*
-         * A,sea
-         * B,land
-         */
-
         while (lineEnd < inputLength && inputBytes[lineEnd] != '\n') {
             lineEnd++;
         }
@@ -83,7 +76,6 @@ public class CompressorV2 {
 
         String[] mapDimensions = firstLine.split(",");
 
-       
         position = Math.min(inputLength, lineEnd + 1);
 
         // ## 4 - lấy 4 thông số kích thước từ mảng vừa tách - giờ đã ở dạng String
@@ -96,6 +88,12 @@ public class CompressorV2 {
         // ## 5 - tạo object MapData và nhét 4 kích thước vào constructor
         MapData mapInput = new MapData(
                 mapWidth, mapHeight, parentWidth, parentHeight);
+
+        // FLOW 2: XONG "4,4,1,4,4,1" ĐỌC DÒNG KẾ TIẾP:
+        /*
+         * A,sea
+         * B,land
+         */
 
         // ## 6 - tạo bảng tra tag -> ID và danh sách tên label
         mapInput.labelConvertToIDs = new int[256];
@@ -147,6 +145,22 @@ public class CompressorV2 {
             // ## 7.2 - xem tên label đã có ID chưa
             Integer labelId = nameToLabel.get(labelName);
 
+            // names là ArrayList<String> ở trên, mỗi labelName được lưu thành 1 phần tử
+            // ví dụ "sea" có 3 ký tự nhưng chỉ chiếm 1 phần tử trong names
+            //
+            // ban đầu names rỗng, size() = 0
+            // khi gặp sea lần đầu, HashMap chưa có ID của nó
+            // nên lấy size() hiện tại = 0 để gán ID, sau đó thêm sea vào names
+            //
+            // lúc này names = [sea], size() = 1
+            // nếu gặp land thì ID mới = 1, thêm land vào names => size() = 2
+            //
+            // trường hợp tag khác cũng có labelName là sea:
+            // HashMap đã lưu sea với ID 0 nên lấy lại ID này, không thêm trùng
+            //
+            // do ID được gán trước khi add, size() hiện tại cũng là index
+            // mà label mới sẽ nằm ở sau khi được thêm vào ArrayList
+
             if (labelId == null) {
                 // tên mới thì gán ID bằng số tên đã lưu
                 labelId = names.size();
@@ -164,6 +178,81 @@ public class CompressorV2 {
             position = Math.min(inputLength, lineEnd + 1);
         }
 
+        // FLOW 3: đã có bảng tra,
+        /*
+         * Nên giờ không cần chuyển từng dòng bản đồ sang String nữa.
+         * VD: Đọc byte B = 66, tra bảng ra ID 1 rồi nhét vào mapCellLabelbyIDs
+         */
+
+        // ## 8 - đọc các ô trên map, chuyển tag thành ID để store
+        // ví dụ: BBAB -> [1, 1, 0, 1], không cần giữ String "BBAB" nữa
+
+        // ## 8.1 - tính số ô của toàn bộ map
+        long totalCells = (long) mapWidth * mapHeight;
+
+        // vì mảng Java dùng int làm index, quá lớn thì không cấp phát được
+        if (totalCells > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Map qua lon");
+        }
+
+        // tạo mảng byte để store ID của từng ô
+        mapInput.mapCellLabelbyIDs = new byte[(int) totalCells];
+
+        int storedCells = 0;
+
+        // ## 8.2 - duyệt input từ vị trí hàng map đầu tiên
+        while (position < inputLength && storedCells < totalCells) {
+
+            // đọc 1 byte hiện tại, rồi dời position sang byte kế tiếp
+            int currentTag = inputBytes[position] & 0xFF;
+            position++;
+
+            // bỏ qua khoảng trắng, xuống dòng... vì không phải ô map
+            if (currentTag <= ' ') {
+                continue;
+            }
+
+            // ## 8.3 - dùng mã byte của tag để tra ID nhãn
+            // vd B = 66, labelConvertToIDs[66] = 1
+            int labelId = mapInput.labelConvertToIDs[currentTag];
+
+            // Claude có xử lý luôn trường hợp gặp tag chưa khai báo
+            if (labelId < 0) {
+
+                // lấy chính ký tự tag làm tên label dự phòng
+                String fallbackName = String.valueOf((char) currentTag);
+
+                Integer existingId = nameToLabel.get(fallbackName);
+
+                if (existingId == null) {
+                    existingId = names.size();
+                    names.add(fallbackName);
+                    nameToLabel.put(fallbackName, existingId);
+                }
+
+                labelId = existingId;
+                mapInput.labelConvertToIDs[currentTag] = labelId;
+            }
+
+            // ## 8.4 - store ID thay vì ký tự gốc
+            mapInput.mapCellLabelbyIDs[storedCells] = (byte) labelId;
+            storedCells++;
+        }
+
+        // ## 9 - kiểm tra xem đã đọc đủ số ô chưa
+        if (storedCells < totalCells) {
+            throw new IllegalArgumentException(
+                    "Thieu o: " + storedCells + "/" + totalCells);
+        }
+
+        // byte của bản Claude chỉ cho phép tối đa 127 ID nhãn
+        if (names.size() > 127) {
+            throw new IllegalArgumentException("Qua 127 labels");
+        }
+
+        // ## 10 - lưu bảng tên và tổng số nhãn vào MapData
+        mapInput.labelNamesById = names.toArray(new String[0]);
+        mapInput.numberOfLabels = names.size();
 
         return mapInput;
     }
