@@ -72,7 +72,7 @@ public class Main {
         String firstLine = sc.nextLine();
 
         // DEBUG - xem Scanner thực sự đọc được dòng nào
-        //System.err.println("firstLine = [" + firstLine + "]");
+        // System.err.println("firstLine = [" + firstLine + "]");
 
         // lấy số dấu phẩy là số phần tử (length) của mảng chứa thông tin về map
         String[] mapDimensions = firstLine.split(",");
@@ -84,7 +84,7 @@ public class Main {
         int parentHeight = Integer.parseInt(mapDimensions[4]);
 
         // tạo object để chứa data, quẳng 4 cái vừa đọc vô
-        MapData mapInput =new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
+        MapData mapInput = new MapData(mapWidth, mapHeight, parentWidth, parentHeight);
 
         // ## 2 - đọc đến labelNameByTag
         // while check coi còn dòng để đọc không
@@ -305,8 +305,56 @@ public class Main {
                 // ## 5.3 - lấy tag của ô hiện tại
                 char currentTag = mapInput.mapRows[currentRow].charAt(currentColumn);
 
-                // test xem chương trình đang đọc ô nào
-                System.err.println(currentColumn + "," + currentRow + ": " + currentTag);
+                /*
+                 * plan bước 6:
+                 * Chọn một ô chưa được sử dụng.
+                 * Tạm mở một rectangle kích thước 1×1.
+                 * Nếu Plan A, kéo sang phải.
+                 * Nếu Plan B, kéo xuống dưới.
+                 * Gặp ô khác nhãn, ô đã dùng hoặc hết parent thì dừng.
+                 */
+
+                // ## 6 - mở rectangle mới, ban đầu chỉ có 1 ô
+                int rectangleWidth = 1;
+                int rectangleHeight = 1;
+
+                // ## 6.1 - nếu planA ngang, thử kéo rectangle sang phải
+                if (verticalFirst == false) {
+
+                    while (localColumn + rectangleWidth < mapInput.parentWidth) {
+
+                        int nextLocalColumn = localColumn + rectangleWidth;
+                        int nextMapColumn = parentStartColumn + nextLocalColumn;
+
+                        // gặp ô đã dùng hoặc khác tag thì dừng
+                        if (usedCells[localRow][nextLocalColumn] == true
+                                || mapInput.mapRows[currentRow].charAt(nextMapColumn) != currentTag) {
+                            break;
+                        }
+
+                        // hợp lệ thì tăng chiều rộng thêm 1
+                        rectangleWidth++;
+                    }
+
+                } else {
+                    // ## 6.2 - nếu plabB scan dọc, thử kéo rectangle xuống dưới
+
+                    while (localRow + rectangleHeight < mapInput.parentHeight) {
+
+                        int nextLocalRow = localRow + rectangleHeight;
+                        int nextMapRow = parentStartRow + nextLocalRow;
+
+                        // gặp ô đã dùng hoặc khác tag thì dừng
+                        if (usedCells[nextLocalRow][localColumn] == true
+                                || mapInput.mapRows[nextMapRow].charAt(currentColumn) != currentTag) {
+                            break;
+                        }
+
+                        // hợp lệ thì tăng chiều cao thêm 1
+                        rectangleHeight++;
+                    }
+                }
+
             }
         }
 
