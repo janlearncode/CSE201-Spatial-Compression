@@ -146,10 +146,11 @@ public class Main {
             for (int parentStartColumn = 0; parentStartColumn < mapInput.mapWidth; parentStartColumn += mapInput.parentWidth) {
 
                 // ## 2.1 - test xem đang đứng ở parent nào
-                System.err.println("Parent: "
-                        + parentStartColumn + "," + parentStartRow);
+                // System.err.println("Parent: "
+                // + parentStartColumn + "," + parentStartRow);
 
                 // ## 2.2 - thử nén parent hiện tại theo hai hướng
+                // lôi cổ 2 thằng arrayList rectangle store được ở môi lần scan ra solo
                 // Plan A - quét ngang trước
                 ArrayList<Rectangle> rectanglesHorizontal = compressRegionGreedy(mapInput, parentStartRow,
                         parentStartColumn, false);
@@ -158,10 +159,36 @@ public class Main {
                         parentStartColumn,
                         true);
 
+                // ## 2.3 - chọn phương án có số rectangle ít hơn
+                ArrayList<Rectangle> selectedRectangles;
+
+                if (rectanglesHorizontal.size() <= rectanglesVertical.size()) {
+
+                    // Plan A thắng hoặc hòa, lấy nó
+                    selectedRectangles = rectanglesHorizontal;
+
+                } else {
+
+                    // Lấy Plan B có ít rectangle hơn
+                    selectedRectangles = rectanglesVertical;
+
+                }
+                // Mỗi khi có một rectangle hoàn chỉnh:
+                // gọi writeRectangle(...)
+                // ## 2.4 - xuất các rectangle của phương án được chọn
+                for (Rectangle currentRectangle : selectedRectangles) {
+
+                    writeRectangle(
+                            currentRectangle.rectangleStartColumn,
+                            currentRectangle.rectangleStartRow,
+                            currentRectangle.rectangleWidth,
+                            currentRectangle.rectangleHeight,
+                            currentRectangle.rectangleLabelName);
+
+                }
+
             }
 
-            // Mỗi khi có một rectangle hoàn chỉnh:
-            // gọi writeRectangle(...)
         }
     }
 
@@ -390,39 +417,40 @@ public class Main {
 
                         // hợp lệ thì tăng chiều cao thêm 1
                         rectangleHeight++;
-                    }
-                }
-                // ## 7B- sau khi kéo dọc, thử kéo rectangle sang phải
-                while (localColumn + rectangleWidth < mapInput.parentWidth) {
+                        // ## 7B- sau khi kéo dọc, thử kéo rectangle sang phải
+                        while (localColumn + rectangleWidth < mapInput.parentWidth) {
 
-                    int nextLocalColumn = localColumn + rectangleWidth;
-                    int nextMapColumn = parentStartColumn + nextLocalColumn;
+                            int nextLocalColumn = localColumn + rectangleWidth;
+                            int nextMapColumn = parentStartColumn + nextLocalColumn;
 
-                    // mặc định cho rằng cả cột bên phải đều hợp lệ
-                    boolean canExtend = true;
+                            // mặc định cho rằng cả cột bên phải đều hợp lệ
+                            boolean canExtend = true;
 
-                    // ## 7.1B - kiểm tra TẤT CẢ ô nằm ngay bên phải rectangle
-                    for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
+                            // ## 7.1B - kiểm tra TẤT CẢ ô nằm ngay bên phải rectangle
+                            for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
 
-                        int checkLocalRow = localRow + rowOffset;
-                        int checkMapRow = parentStartRow + checkLocalRow;
+                                int checkLocalRow = localRow + rowOffset;
+                                int checkMapRow = parentStartRow + checkLocalRow;
 
-                        if (usedCells[checkLocalRow][nextLocalColumn] == true
-                                || mapInput.mapRows[checkMapRow].charAt(nextMapColumn) != currentTag) {
+                                if (usedCells[checkLocalRow][nextLocalColumn] == true
+                                        || mapInput.mapRows[checkMapRow].charAt(nextMapColumn) != currentTag) {
 
-                            canExtend = false;
-                            break;
+                                    canExtend = false;
+                                    break;
+                                }
+                            }
+
+                            // chỉ cần 1 ô không hợp lệ là không thể kéo cả cột
+                            if (canExtend == false) {
+                                break;
+                            }
+
+                            // hợp lệ thì tăng chiều rộng thêm 1
+                            rectangleWidth++;
                         }
                     }
-
-                    // chỉ cần 1 ô không hợp lệ là không thể kéo cả cột
-                    if (canExtend == false) {
-                        break;
-                    }
-
-                    // hợp lệ thì tăng chiều rộng thêm 1
-                    rectangleWidth++;
                 }
+
                 // ## 8 - đánh dấu toàn bộ ô trong rectangle đã SCAN thành true
                 for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
                     for (int columnOffset = 0; columnOffset < rectangleWidth; columnOffset++) {
