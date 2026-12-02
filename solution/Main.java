@@ -34,7 +34,7 @@ public class Main {
         compressMap(mapInput);
 
         // ## 3 - in result
-        System.out.println(sb);
+        System.out.print(sb);
 
     }
 
