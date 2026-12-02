@@ -324,7 +324,7 @@ public class CompressorV2 {
     static class RecStoreByInt {
         /*
          * Trong V1, mỗi rectangle là một object có năm field.
-         * Ở V2, các rectangle được lưu liên tiếp trong một mảng int[], 
+         * Ở V2, các rectangle được lưu liên tiếp trong một mảng int[],
          * cứ năm số là một rectangle:
          * 
          */
@@ -370,6 +370,114 @@ public class CompressorV2 {
 
             size += 5;
         }
+    }
+
+    // Step 2.1 - chuyển một số nguyên thành các byte ký tự để chuẩn bị in output
+    // SUPPORT CHO writeRec
+    static int putInt(byte[] buffer, int position, int number) {
+
+        // ## 1 - trường hợp number = 0 thì store ký tự '0'
+        if (number == 0) {
+            buffer[position] = '0';
+            return position + 1;
+        }
+
+        // ## 2 - lấy từng chữ số của number rồi store vào buffer
+        int start = position;
+
+        while (number > 0) {
+
+            int digit = number % 10;
+
+            // VD digit = 3 => '0' + 3 = mã byte của ký tự '3'
+            buffer[position] = (byte) ('0' + digit);
+
+            position++;
+            number /= 10;
+        }
+
+        // ## 3 - do lấy chữ số từ cuối lên nên cần đảo lại thứ tự
+        int left = start;
+        int right = position - 1;
+
+        while (left < right) {
+            byte temp = buffer[left];
+            buffer[left] = buffer[right];
+            buffer[right] = temp;
+
+            left++;
+            right--;
+        }
+
+        // trả về vị trí trống tiếp theo trong buffer
+        return position;
+    }
+
+    // Step 2.2 - lấy các rectangle đã store và xuất theo format của đề
+    // ROLE NHƯ writeRec ở V1
+    static void writeRectangles(MapData mapInput, RecStoreByInt rectangles) {
+
+        // ## 1 - chuyển tên các label từ String sang byte để chuẩn bị in
+        byte[][] labelNamesAsBytes = new byte[mapInput.numberOfLabels][];
+
+        for (int labelId = 0; labelId < mapInput.numberOfLabels; labelId++) {
+            labelNamesAsBytes[labelId] = mapInput.labelNamesById[labelId].getBytes(StandardCharsets.UTF_8);
+        }
+
+        // ## 2 - tạo buffer để gom output trước khi ghi ra
+        byte[] outputBuffer = new byte[1 << 16];
+        int outputPosition = 0;
+
+        // ## 3 - đọc từng rectangle, cứ 5 phần tử int là 1 rectangle
+        for (int index = 0; index < rectangles.size; index += 5) {
+
+            // phần tử thứ 5 là ID của label
+            int labelId = rectangles.data[index + 4];
+
+            // từ ID tra ra tên label đã được chuyển thành byte
+            byte[] currentLabelName = labelNamesAsBytes[labelId];
+
+            // ## 3.1 - kiểm tra buffer có đủ chỗ chứa rectangle tiếp theo không
+            if (outputPosition + 64 + currentLabelName.length > outputBuffer.length) {
+
+                // buffer gần đầy thì ghi dữ liệu hiện tại ra trước
+                System.out.write(outputBuffer, 0, outputPosition);
+                outputPosition = 0;
+
+                // nếu tên label quá dài thì tạo buffer lớn hơn
+                if (64 + currentLabelName.length > outputBuffer.length) {
+                    outputBuffer = new byte[64 + currentLabelName.length];
+                }
+            }
+
+            // ## 3.2 - ghi 4 thông số đầu, ngăn cách bằng dấu phẩy
+            outputPosition = putInt(outputBuffer, outputPosition, rectangles.data[index]);
+            outputBuffer[outputPosition++] = ',';
+
+            outputPosition = putInt(outputBuffer, outputPosition, rectangles.data[index + 1]);
+            outputBuffer[outputPosition++] = ',';
+
+            outputPosition = putInt(outputBuffer, outputPosition, rectangles.data[index + 2]);
+            outputBuffer[outputPosition++] = ',';
+
+            outputPosition = putInt(outputBuffer, outputPosition, rectangles.data[index + 3]);
+            outputBuffer[outputPosition++] = ',';
+
+            // ## 3.3 - thêm tên label vào sau dấu phẩy cuối cùng
+            System.arraycopy(
+                    currentLabelName, 0,
+                    outputBuffer, outputPosition,
+                    currentLabelName.length);
+
+            outputPosition += currentLabelName.length;
+
+            // kết thúc một rectangle bằng ký tự xuống dòng
+            outputBuffer[outputPosition++] = '\n';
+        }
+
+        // ## 4 - ghi nốt phần dữ liệu còn lại trong buffer
+        System.out.write(outputBuffer, 0, outputPosition);
+        System.out.flush();
     }
 
 }
