@@ -131,7 +131,6 @@ public class Main {
      * 
      */
     static void compressMap(MapData mapInput) {
-        // TODO: Thuật toán nén
 
         // ## 2 - duyệt từng parent theo chiều cao rồi chiều rộng của map
         /*
@@ -232,6 +231,9 @@ public class Main {
     }
 
     // Step 2.3 - nén một vùng map bằng Greedy theo hướng được truyền vào
+    // tạo 1 array list chứa các kết quả nén được ra, body của nó là thuật toán nénn
+    // chính
+
     static ArrayList<Rectangle> compressRegionGreedy(
             MapData mapInput,
             int parentStartRow,
@@ -390,11 +392,60 @@ public class Main {
                         rectangleHeight++;
                     }
                 }
+                // ## 7B- sau khi kéo dọc, thử kéo rectangle sang phải
+                while (localColumn + rectangleWidth < mapInput.parentWidth) {
 
+                    int nextLocalColumn = localColumn + rectangleWidth;
+                    int nextMapColumn = parentStartColumn + nextLocalColumn;
+
+                    // mặc định cho rằng cả cột bên phải đều hợp lệ
+                    boolean canExtend = true;
+
+                    // ## 7.1B - kiểm tra TẤT CẢ ô nằm ngay bên phải rectangle
+                    for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
+
+                        int checkLocalRow = localRow + rowOffset;
+                        int checkMapRow = parentStartRow + checkLocalRow;
+
+                        if (usedCells[checkLocalRow][nextLocalColumn] == true
+                                || mapInput.mapRows[checkMapRow].charAt(nextMapColumn) != currentTag) {
+
+                            canExtend = false;
+                            break;
+                        }
+                    }
+
+                    // chỉ cần 1 ô không hợp lệ là không thể kéo cả cột
+                    if (canExtend == false) {
+                        break;
+                    }
+
+                    // hợp lệ thì tăng chiều rộng thêm 1
+                    rectangleWidth++;
+                }
+                // ## 8 - đánh dấu toàn bộ ô trong rectangle đã SCAN thành true
+                for (int rowOffset = 0; rowOffset < rectangleHeight; rowOffset++) {
+                    for (int columnOffset = 0; columnOffset < rectangleWidth; columnOffset++) {
+
+                        usedCells[localRow + rowOffset][localColumn + columnOffset] = true;
+
+                    }
+                }
+                // ## 9 - tạo và lưu rectangle
+                String rectangleLabelName = mapInput.labelNameByTag.get(currentTag);
+
+                Rectangle currentRectangle = new Rectangle(
+                        currentColumn,
+                        currentRow,
+                        rectangleWidth,
+                        rectangleHeight,
+                        rectangleLabelName);
+
+                rectangles.add(currentRectangle);
             }
-        }
 
-        // ## 9 - trả kết quả cho compressMap() so sánh
+        }
+        // 10 out loop gom và chọn kết quả từ 2 flow chọn rec, return result
         return rectangles;
     }
 
