@@ -20,8 +20,16 @@ import java.nio.charset.StandardCharsets;
 public class CompressorV2 {
     // vì V2 đọc input thẳng bằng = byte, không dùng Scanner
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        // Step 1.3 - gọi readMapInput() để check dữ liệu đã store
+        // ## 1 - lấy object MapData sau khi đọc toàn bộ input
+        MapData mapInput = readMapInput();
 
+        // ## 2 - test các giá trị đã lưu
+        System.err.println("Map: " + mapInput.mapWidth + "x" + mapInput.mapHeight);
+        System.err.println("Labels: " + Arrays.toString(mapInput.labelNamesById));
+        System.err.println("Number of labels: " + mapInput.numberOfLabels);
+        System.err.println("Cell IDs: " + Arrays.toString(mapInput.mapCellLabelbyIDs));
     }
 
     // Step 1: tạo 1 class object chứa info của input vào, gọi nó là MapData
