@@ -257,7 +257,7 @@ public class Main {
          * usedCells[0][0]: hàng 0, cột 0. tương ứng = B, tương ứng, chứ cái value nó
          * không = B
          * usedCells[0][1]: hàng 0, cột 1. = B
-         * usedCells[2][3]: hàng 2, cột 3. = A
+         * usedCells[2][3]: hàng 2, cột 3. = B
          * 
          * mặc định sẽ - false hết khi chưa scan qua lần nào
          * nếu từng scan qua thì thằng usedCell tại index đó sẽ true, nhằm tránh overlap
@@ -265,9 +265,48 @@ public class Main {
          * 
          * và tất nhiên và khi mảng này true hết, compressor sẽ dừng
          */
-    
+        // ## 4 - quyết định thứ tự duyệt ô theo verticalFirst
+        int outerSize = mapInput.parentHeight;
+        int innerSize = mapInput.parentWidth;
 
-        // ## 4 - trả kết quả cho compressMap() so sánh
+        if (verticalFirst == true) {
+            // quét theo cột trước, nên đổi vai trò hai chiều
+            outerSize = mapInput.parentWidth;
+            innerSize = mapInput.parentHeight;
+        }
+
+        // ## 5 - duyệt từng ô trong parent
+        for (int outerIndex = 0; outerIndex < outerSize; outerIndex++) {
+            for (int innerIndex = 0; innerIndex < innerSize; innerIndex++) {
+
+                // mặc định: duyệt theo hàng, rồi theo cột
+                int localRow = outerIndex;
+                int localColumn = innerIndex;
+
+                if (verticalFirst == true) {
+                    // đổi lại: duyệt theo cột, rồi theo hàng
+                    localRow = innerIndex;
+                    localColumn = outerIndex;
+                }
+
+                // ## 5.1 - chuyển sang tọa độ của toàn map
+                int currentRow = parentStartRow + localRow;
+                int currentColumn = parentStartColumn + localColumn;
+
+                // ## 5.2 - bỏ qua ô đã được gom
+                if (usedCells[localRow][localColumn] == true) {
+                    continue;
+                }
+
+                // ## 5.3 - lấy tag của ô hiện tại
+                char currentTag = mapInput.mapRows[currentRow].charAt(currentColumn);
+
+                // test xem chương trình đang đọc ô nào
+                System.err.println(currentColumn + "," + currentRow + ": " + currentTag);
+            }
+        }
+
+        // ## 6 - trả kết quả cho compressMap() so sánh
         return rectangles;
     }
 
