@@ -250,7 +250,7 @@ public class CompressorV1 {
          * 
          */
 
-        // TODO: In đúng định dạng đề yêu cầu
+        
 
         // ## 1 - lấy 5 thông số của rectangle, append vào sb theo format đề
         sb.append(rectangleStartColumn).append(",")
