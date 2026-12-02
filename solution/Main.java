@@ -18,6 +18,9 @@ public class Main {
      * 
      */
 
+    // FIXXXXXXXXXXXXXXXXXXXXXXX
+    
+
     public static void main(String[] args) throws Exception {
 
         // Step 1.3 - nhảy về main, gọi hồn readMapInput() - check nó
