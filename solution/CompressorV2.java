@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,6 +64,12 @@ public class CompressorV2 {
         // ## 2 - tìm vị trí kết thúc dòng đầu tiên (header)
         int lineEnd = position;
 
+         // FLOW 2: XONG "4,4,1,4,4,1" ĐỌC DÒNG KẾ TIẾP:
+        /*
+         * A,sea
+         * B,land
+         */
+
         while (lineEnd < inputLength && inputBytes[lineEnd] != '\n') {
             lineEnd++;
         }
@@ -75,19 +83,87 @@ public class CompressorV2 {
 
         String[] mapDimensions = firstLine.split(",");
 
-        // chuyển vị trí đọc sang dòng kế tiếp
+       
         position = Math.min(inputLength, lineEnd + 1);
 
-        // ## 1.2 - lấy 4 thông số kích thước từ mảng vừa tách
+        // ## 4 - lấy 4 thông số kích thước từ mảng vừa tách - giờ đã ở dạng String
         int mapWidth = Integer.parseInt(mapDimensions[0].trim());
         int mapHeight = Integer.parseInt(mapDimensions[1].trim());
 
         int parentWidth = Integer.parseInt(mapDimensions[3].trim());
         int parentHeight = Integer.parseInt(mapDimensions[4].trim());
 
-        // ## 1.3 - tạo object MapData và nhét 4 kích thước vào constructor
+        // ## 5 - tạo object MapData và nhét 4 kích thước vào constructor
         MapData mapInput = new MapData(
                 mapWidth, mapHeight, parentWidth, parentHeight);
+
+        // ## 6 - tạo bảng tra tag -> ID và danh sách tên label
+        mapInput.labelConvertToIDs = new int[256];
+
+        // -1 nghĩa là tag chưa có ID
+        Arrays.fill(mapInput.labelConvertToIDs, -1);
+
+        // tra tên label xem đã được gán ID chưa
+        HashMap<String, Integer> nameToLabel = new HashMap<>();
+
+        // lưu tên các label theo thứ tự ID: 0, 1, 2...
+        ArrayList<String> names = new ArrayList<>();
+
+        // ## 7 - đọc từng dòng khai báo label cho đến khi gặp dòng trống
+        while (position < inputLength) {
+
+            // tìm điểm kết thúc của dòng hiện tại
+            lineEnd = position;
+
+            while (lineEnd < inputLength && inputBytes[lineEnd] != '\n') {
+                lineEnd++;
+            }
+
+            // chuyển riêng dòng hiện tại từ byte thành String
+            String currentLine = new String(
+                    inputBytes,
+                    position,
+                    lineEnd - position,
+                    StandardCharsets.UTF_8).trim();
+
+            // gặp dòng trống thì kết thúc phần khai báo label
+            if (currentLine.isEmpty()) {
+                position = Math.min(inputLength, lineEnd + 1);
+                break;
+            }
+
+            // tìm dấu phẩy để tách tag và tên label
+            int comma = currentLine.indexOf(',');
+
+            // nếu không có dấu phẩy, đây có thể đã là dòng map
+            if (comma < 0) {
+                break;
+            }
+
+            // ## 7.1 - tách tag và tên label
+            String currentTag = currentLine.substring(0, comma).trim();
+            String labelName = currentLine.substring(comma + 1).trim();
+
+            // ## 7.2 - xem tên label đã có ID chưa
+            Integer labelId = nameToLabel.get(labelName);
+
+            if (labelId == null) {
+                // tên mới thì gán ID bằng số tên đã lưu
+                labelId = names.size();
+                names.add(labelName);
+                nameToLabel.put(labelName, labelId);
+            }
+
+            // ## 7.3 - lưu ID theo ký tự tag
+            if (!currentTag.isEmpty()) {
+                int tagIndex = currentTag.charAt(0) & 0xFF;
+                mapInput.labelConvertToIDs[tagIndex] = labelId;
+            }
+
+            // chuyển vị trí đọc sang dòng tiếp theo
+            position = Math.min(inputLength, lineEnd + 1);
+        }
+
 
         return mapInput;
     }
@@ -122,9 +198,11 @@ public class CompressorV2 {
 
             // đọc tiếp vào những vị trí còn trống
             int bytesRead = input.read(
-                    buffer, usedLength, buffer.length - usedLength); // input.read là của InputStream
-                    // chưa đi hết cuối input, nó sẽ đưa value của từng tp trong input ra
-                    // như này: 4 => 52 => byteRead này = 52 -> update usedLength
+                    buffer, usedLength, buffer.length - usedLength); // input.read() thuộc InputStream, đọc dữ liệu vào
+                                                                     // buffer
+            // VD: đọc được "4,4" thì buffer chứa [52, 44, 52]
+            // bytesRead = 3 vì đã đọc 3 byte, KHÔNG phải giá trị của byte
+            // usedLength cộng thêm số byte vừa đọc để biết vị trí ghi tiếp
 
             // -1 nghĩa là đã đọc đến cuối input
             if (bytesRead == -1) {
